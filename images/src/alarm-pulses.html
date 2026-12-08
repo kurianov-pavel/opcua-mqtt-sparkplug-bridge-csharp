@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Alarm pulses per bridge mode</title>
+<link rel="stylesheet" href="chart.css"><script src="chart.js"></script></head>
+<body><script>
+// Numbers from results.md, "Short alarm pulses".
+const BLUE = '#257de0', BLUE_TRACK = '#cce3fd', PULSES = 40;
+const rows = [
+  ['Poll every 1 s', 9],
+  ['Subscribe, report every 300 ms', 40],
+  ['Subscribe, report every 1 s', 40],
+];
+const s = svg(800, 240), thickness = 20, pitch = 40, first = 92, x = 290, length = 320;
+text(s, 32, 40, 'title', 'Short alarms: how many of 40 pulses reached the host');
+text(s, 32, 62, 'sub', 'Each pulse lasts 300 ms. The pulses come at random moments.');
+rows.forEach(([name, seen], i) => {
+  const y = first + i * pitch;
+  text(s, 32, y + 14.5, 'label', name);
+  meter(s, x, y, length, thickness, seen / PULSES, BLUE, BLUE_TRACK);
+  text(s, x + length + 10, y + 14.5, 'value', `${seen} of ${PULSES}`);
+});
+text(s, 32, 222, 'small', 'First run. In a second run two days later the poll saw 13 of 40, and both subscriptions again saw all 40.');
+</script></body></html>

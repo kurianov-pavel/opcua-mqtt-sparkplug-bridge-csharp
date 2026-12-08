@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Message sizes</title>
+<link rel="stylesheet" href="chart.css"><script src="chart.js"></script></head>
+<body><script>
+// Numbers from results.md, "The same values as JSON and as Sparkplug B".
+const JSON_GRAY = '#b0b0b0', SPARKPLUG = '#257de0';
+const rows = [
+  ['JSON, one timestamp', JSON_GRAY, 67, 281],
+  ['JSON, a timestamp per value', JSON_GRAY, 66, 604],
+  ['Sparkplug B with names (DBIRTH)', SPARKPLUG, 48, 365],
+  ['Sparkplug B with aliases (DDATA)', SPARKPLUG, 24, 163],
+];
+const s = svg(800, 470), x0 = 290, maxLength = 400, thickness = 20, pitch = 34;
+text(s, 32, 40, 'title', 'The same values as JSON and as Sparkplug B');
+text(s, 32, 62, 'sub', 'Payload size in bytes. Each group has its own scale.');
+el(s, 'rect', { x: 32, y: 82, width: 12, height: 12, rx: 2, fill: JSON_GRAY });
+text(s, 50, 93, 'label', 'JSON');
+el(s, 'rect', { x: 102, y: 82, width: 12, height: 12, rx: 2, fill: SPARKPLUG });
+text(s, 120, 93, 'label', 'Sparkplug B');
+
+[['One changed value', 2, 132], ['All ten values', 3, 306]].forEach(([head, column, top]) => {
+  text(s, 32, top, 'head', head);
+  const max = Math.max(...rows.map(r => r[column]));
+  const first = top + 14;
+  el(s, 'line', { x1: x0, y1: first - 4, x2: x0, y2: first + 3 * pitch + thickness + 4, stroke: '#c2c2c2', 'stroke-width': 1 });
+  rows.forEach((row, i) => {
+    const y = first + i * pitch, length = maxLength * row[column] / max;
+    text(s, 32, y + 14.5, 'label', row[0]);
+    hbar(s, x0, y, length, thickness, row[1]);
+    text(s, x0 + length + 8, y + 14.5, 'value', number(row[column]));
+  });
+});
+</script></body></html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The test setup</title>
+<link rel="stylesheet" href="chart.css"><script src="chart.js"></script>
+<style>
+  .box-title { font-size: 15px; font-weight: 600; fill: #191919; }
+  .box-line { font-size: 12px; fill: #444444; }
+  .chip-title { font-size: 12px; font-weight: 600; fill: #191919; }
+  .chip-line { font-size: 11px; fill: #444444; }
+  .flow { font-size: 12px; font-weight: 600; fill: #191919; }
+  .flow-line { font-size: 12px; fill: #666666; }
+</style></head>
+<body><script>
+const DOCKER = '#e7f1fb', DOCKER_EDGE = '#84b9f3', APP = '#ffffff', APP_EDGE = '#c2c2c2', FLOW = '#257de0';
+const s = svg(800, 372), boxTop = 104, height = 110, gap = 46;
+const widths = { plc: 156, bridge: 190, broker: 146, host: 130 };
+const boxes = {};
+let cursor = 22;
+for (const [name, width] of Object.entries(widths)) { boxes[name] = { x: cursor, w: width }; cursor += width + gap; }
+
+function box(b, y, h, fill, edge, title, lines) {
+  el(s, 'rect', { x: b.x, y, width: b.w, height: h, rx: 8, fill, stroke: edge, 'stroke-width': 1 });
+  text(s, b.x + 12, y + 26, 'box-title', title);
+  lines.forEach((line, i) => text(s, b.x + 12, y + 48 + i * 18, 'box-line', line));
+}
+
+// Legend.
+el(s, 'rect', { x: 22, y: 22, width: 14, height: 14, rx: 3, fill: DOCKER, stroke: DOCKER_EDGE });
+text(s, 42, 34, 'small', 'Docker container');
+el(s, 'rect', { x: 152, y: 22, width: 14, height: 14, rx: 3, fill: APP, stroke: APP_EDGE });
+text(s, 172, 34, 'small', 'C# console app, .NET 10');
+
+box(boxes.plc, boxTop, height, DOCKER, DOCKER_EDGE, 'PLC simulator', ['OPC PLC 2.15.16', 'OPC UA, port 50000', '10 tags of Line 3']);
+box(boxes.bridge, boxTop, height, APP, APP_EDGE, 'Bridge', []);
+box(boxes.broker, boxTop, height, DOCKER, DOCKER_EDGE, 'MQTT broker', ['Mosquitto 2.1.4', 'port 1883', 'holds the will: NDEATH']);
+box(boxes.host, boxTop, height, APP, APP_EDGE, 'Host', ['Probe: decodes,', 'checks the order,', 'measures']);
+
+// The two halves of the bridge.
+const chipW = (widths.bridge - 24 - 8) / 2, chipY = boxTop + 40;
+[['PlcSource', 'OPC UA side'], ['EdgeNode', 'Sparkplug side']].forEach(([title, line], i) => {
+  const cx = boxes.bridge.x + 12 + i * (chipW + 8);
+  el(s, 'rect', { x: cx, y: chipY, width: chipW, height: 54, rx: 6, fill: '#f6f6f6', stroke: '#dddddd' });
+  text(s, cx + chipW / 2, chipY + 22, 'chip-title', title, { 'text-anchor': 'middle' });
+  text(s, cx + chipW / 2, chipY + 40, 'chip-line', line, { 'text-anchor': 'middle' });
+});
+
+// Data flows left to right; commands come back.
+const forwardY = boxTop + 34, backY = boxTop + 80;
+const links = [
+  [boxes.plc, boxes.bridge, 'OPC UA subscription', '10 tags, a report every 300 ms'],
+  [boxes.bridge, boxes.broker, 'Sparkplug B over MQTT', 'births, data, deaths'],
+  [boxes.broker, boxes.host, 'MQTT subscription', 'spBv1.0/Plant1/#'],
+];
+links.forEach(([a, b, title, line], i) => {
+  const x1 = a.x + a.w, x2 = b.x, middle = (x1 + x2) / 2;
+  arrow(s, x1 + 3, forwardY, x2 - 3, forwardY, FLOW);
+  text(s, middle, boxTop - 30, 'flow', title, { 'text-anchor': 'middle' });
+  text(s, middle, boxTop - 13, 'flow-line', line, { 'text-anchor': 'middle' });
+  if (i > 0) {
+    arrow(s, x2 - 3, backY, x1 + 3, backY, '#666666', 1.5);
+    text(s, middle, backY + 17, 'small', 'NCMD', { 'text-anchor': 'middle' });
+  }
+});
+
+// The place where the test proxy sits.
+const tapX = (boxes.bridge.x + boxes.bridge.w + boxes.broker.x) / 2;
+el(s, 'circle', { cx: tapX, cy: forwardY, r: 8, fill: '#ffffff', stroke: FLOW, 'stroke-width': 1.5 });
+text(s, tapX, forwardY + 4, 'chip-line', '1', { 'text-anchor': 'middle', style: 'font-weight:600;fill:#191919' });
+
+// LineDriver under the PLC.
+const driver = { x: boxes.plc.x, w: widths.plc }, driverY = 270;
+box(driver, driverY, 74, APP, APP_EDGE, 'LineDriver', ['plays the PLC program']);
+arrow(s, driver.x + 40, driverY - 3, driver.x + 40, boxTop + height + 3, '#666666', 1.5);
+text(s, driver.x + 50, (driverY + boxTop + height) / 2 + 4, 'small', 'OPC UA writes');
+
+// Notes.
+const noteX = boxes.bridge.x;
+el(s, 'circle', { cx: noteX + 8, cy: 289, r: 8, fill: '#ffffff', stroke: FLOW, 'stroke-width': 1.5 });
+text(s, noteX + 8, 293, 'chip-line', '1', { 'text-anchor': 'middle', style: 'font-weight:600;fill:#191919' });
+text(s, noteX + 24, 293, 'small', 'Only in the traffic and freeze tests: a TCP proxy inside Probe sits on this link.');
+text(s, noteX + 24, 311, 'small', 'It counts the bytes and can hold everything back, like a pulled cable.');
+text(s, noteX + 24, 337, 'small', 'NCMD is the rebirth request. The bridge refuses commands that would write to the PLC.');
+</script></body></html>

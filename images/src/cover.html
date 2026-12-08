@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cover</title>
+<script src="chart.js"></script>
+<style>
+  html, body { margin: 0; background: #14161a; }
+  svg { display: block; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .kicker { font-size: 15px; fill: #9c9c9c; letter-spacing: 0.04em; }
+  .title { font-size: 50px; font-weight: 600; fill: #ffffff; }
+  .subtitle { font-size: 20px; fill: #c8c8c8; }
+  .node { font-size: 15px; font-weight: 600; fill: #efefef; }
+  .node-line { font-size: 12px; fill: #9c9c9c; }
+  .stat { font-size: 40px; font-weight: 600; fill: #ffffff; }
+  .stat-label { font-size: 14px; fill: #b4b4b4; }
+</style></head>
+<body><script>
+// Numbers from results.md: sizes, traffic and freeze.
+const s = svg(800, 600), BLUE = '#338ced';
+el(s, 'rect', { x: 0, y: 0, width: 800, height: 600, fill: '#14161a' });
+el(s, 'rect', { x: 48, y: 64, width: 44, height: 4, rx: 2, fill: BLUE });
+text(s, 48, 100, 'kicker', 'C#  ·  OPC UA  ·  MQTT  ·  NO HARDWARE');
+text(s, 48, 166, 'title', 'OPC UA to MQTT');
+text(s, 48, 226, 'title', 'with Sparkplug B');
+text(s, 48, 266, 'subtitle', 'What Sparkplug adds to plain MQTT, measured');
+
+const nodes = [['PLC simulator', 'OPC UA server'], ['Bridge', 'C#, .NET 10'], ['Mosquitto', 'MQTT broker'], ['Host', 'Sparkplug B']];
+const width = 146, gap = 40, y = 316, height = 66;
+nodes.forEach(([title, line], i) => {
+  const x = 48 + i * (width + gap);
+  el(s, 'rect', { x, y, width, height, rx: 10, fill: '#1f232a', stroke: '#3a404a', 'stroke-width': 1 });
+  text(s, x + width / 2, y + 29, 'node', title, { 'text-anchor': 'middle' });
+  text(s, x + width / 2, y + 49, 'node-line', line, { 'text-anchor': 'middle' });
+  if (i < nodes.length - 1) arrow(s, x + width + 6, y + height / 2, x + width + gap - 6, y + height / 2, BLUE);
+});
+
+const stats = [
+  ['24 bytes', 'for one changed value.', 'The same value as JSON: 66.'],
+  ['219 of 219', 'counter changes delivered.', 'A poll every second: 56.'],
+  ['15 s', 'until the host learns that', 'the network has frozen.'],
+];
+stats.forEach(([value, first, second], i) => {
+  const x = 48 + i * 244;
+  el(s, 'line', { x1: x, y1: 436, x2: x + 200, y2: 436, stroke: '#3a404a', 'stroke-width': 1 });
+  text(s, x, 492, 'stat', value);
+  text(s, x, 520, 'stat-label', first);
+  text(s, x, 540, 'stat-label', second);
+});
+</script></body></html>

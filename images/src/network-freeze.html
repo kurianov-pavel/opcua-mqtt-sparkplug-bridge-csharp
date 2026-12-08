@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>A frozen network</title>
+<link rel="stylesheet" href="chart.css"><script src="chart.js"></script>
+<style>
+  .in { font-size: 12px; fill: #191919; }
+  .in-light { font-size: 12px; fill: #ffffff; font-weight: 600; }
+  .event { font-size: 12px; fill: #191919; font-weight: 600; }
+</style></head>
+<body><script>
+// Times from results.md, "The network between the bridge and the broker freezes".
+// The freeze starts at 0 s. NDEATH came after 15.0 s, the network came back at 30.0 s, NBIRTH 0.1 s later.
+const GOOD = '#0aac23', CRITICAL = '#dc3c3d', NEUTRAL = '#e7e7e7', QUIET = '#f3f3f3', WASH = '#cce3fd';
+const s = svg(800, 348), from = -4, to = 36, left = 110, right = 760, height = 28;
+const x = t => left + (right - left) * (t - from) / (to - from);
+
+text(s, 32, 40, 'title', 'A frozen network: who notices, and when');
+text(s, 32, 62, 'sub', 'The link between the bridge and the broker passes nothing for 30 s. The MQTT keep-alive is 10 s.');
+
+const lanes = { Network: 118, Bridge: 158, Broker: 198, Host: 238 };
+for (const [name, y] of Object.entries(lanes)) text(s, 32, y + 18.5, 'head', name);
+
+// Events: a label above and a hairline that shows between the lanes. The bars are drawn over it.
+[[0, 'freeze', 'middle'], [15, 'NDEATH after 15.0 s', 'middle'], [30, 'network back; NBIRTH after 0.1 s', 'end']].forEach(([t, label, anchor]) => {
+  el(s, 'line', { x1: x(t), y1: 104, x2: x(t), y2: 278, stroke: '#191919', 'stroke-width': 1 });
+  text(s, anchor === 'end' ? x(t) + 62 : x(t), 96, 'event', label, { 'text-anchor': anchor });
+});
+
+function segment(lane, start, end, fill, label, cls = 'in') {
+  const x1 = x(start) + 1, x2 = x(end) - 1, y = lanes[lane];
+  el(s, 'rect', { x: x1, y, width: x2 - x1, height, rx: 4, fill });
+  if (label) text(s, (x1 + x2) / 2, y + 18.5, cls, label, { 'text-anchor': 'middle' });
+}
+
+segment('Network', from, 0, QUIET, 'ok');
+segment('Network', 0, 30, NEUTRAL, 'frozen: nothing passes, no connection is closed');
+segment('Network', 30, to, QUIET, 'ok');
+
+segment('Bridge', from, 30, WASH, 'keeps publishing, sees no error; 30 s of data is lost');
+segment('Bridge', 30, to, WASH, 'reconnects');
+
+segment('Broker', from, 0, QUIET, 'ok');
+segment('Broker', 0, 15, QUIET, 'hears nothing, waits 1.5 × keep-alive');
+segment('Broker', 15, 30, NEUTRAL, 'has published the will: NDEATH');
+segment('Broker', 30, to, QUIET, 'new session');
+
+segment('Host', from, 0, GOOD, 'live', 'in-light');
+segment('Host', 0, 15, CRITICAL, 'no data, and no warning yet', 'in-light');
+segment('Host', 15, 30.1, NEUTRAL, 'knows the values are stale');
+segment('Host', 30.1, to, GOOD, 'live again', 'in-light');
+
+// Time axis.
+el(s, 'line', { x1: left, y1: 284, x2: right, y2: 284, stroke: '#c2c2c2', 'stroke-width': 1 });
+for (let t = 0; t <= 35; t += 5) {
+  el(s, 'line', { x1: x(t), y1: 284, x2: x(t), y2: 289, stroke: '#c2c2c2', 'stroke-width': 1 });
+  text(s, x(t), 304, 'tick', `${t} s`, { 'text-anchor': 'middle' });
+}
+text(s, 32, 332, 'small', 'Measured with Probe freeze 30. The bridge wrote no log line and the host got no data message while the network was frozen.');
+</script></body></html>

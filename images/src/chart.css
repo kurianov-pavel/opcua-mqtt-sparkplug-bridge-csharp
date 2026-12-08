@@ -1,0 +1,9 @@
+html, body { margin: 0; background: #ffffff; }
+svg { display: block; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+.title { font-size: 18px; font-weight: 600; fill: #191919; }
+.sub { font-size: 13px; fill: #666666; }
+.head { font-size: 13px; font-weight: 600; fill: #191919; }
+.label { font-size: 13px; fill: #191919; }
+.small { font-size: 12px; fill: #666666; }
+.value { font-size: 13px; font-weight: 600; fill: #191919; font-variant-numeric: tabular-nums; }
+.tick { font-size: 12px; fill: #666666; font-variant-numeric: tabular-nums; }

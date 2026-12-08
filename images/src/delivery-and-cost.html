@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Delivery and cost per bridge mode</title>
+<link rel="stylesheet" href="chart.css"><script src="chart.js"></script></head>
+<body><script>
+// Numbers from results.md, "One minute of the line, per bridge mode".
+const BLUE = '#257de0', BLUE_TRACK = '#cce3fd', ORANGE = '#f47230', COUNTS = 219;
+const rows = [
+  ['Poll every 1 s, send all ten values', 55, 12567],
+  ['Poll every 1 s, send the changes', 56, 6068],
+  ['Subscribe, report every 300 ms', 219, 15002],
+  ['Subscribe, report every 1 s', 219, 8554],
+];
+const s = svg(800, 284), thickness = 20, pitch = 40, first = 118;
+const meterX = 290, meterLength = 180, bytesX = 590, bytesLength = 120;
+text(s, 32, 40, 'title', 'One minute of the line: what reaches the host, and what it costs');
+text(s, 32, 62, 'sub', 'The bottle counter changes 219 times in the minute. The bytes include the MQTT header and topic.');
+
+el(s, 'rect', { x: meterX, y: 89, width: 12, height: 12, rx: 2, fill: BLUE });
+text(s, meterX + 18, 100, 'head', 'Bottle counts that reached the host');
+el(s, 'rect', { x: bytesX, y: 89, width: 12, height: 12, rx: 2, fill: ORANGE });
+text(s, bytesX + 18, 100, 'head', 'Bytes sent to the broker');
+el(s, 'line', { x1: bytesX, y1: first - 4, x2: bytesX, y2: first + 3 * pitch + thickness + 4, stroke: '#c2c2c2', 'stroke-width': 1 });
+
+const maxBytes = Math.max(...rows.map(r => r[2]));
+rows.forEach(([name, seen, bytes], i) => {
+  const y = first + i * pitch;
+  text(s, 32, y + 14.5, 'label', name);
+  meter(s, meterX, y, meterLength, thickness, seen / COUNTS, BLUE, BLUE_TRACK);
+  text(s, meterX + meterLength + 10, y + 14.5, 'value', `${seen} of ${COUNTS}`);
+  const length = bytesLength * bytes / maxBytes;
+  hbar(s, bytesX, y, length, thickness, ORANGE);
+  text(s, bytesX + length + 8, y + 14.5, 'value', number(bytes));
+});
+</script></body></html>
