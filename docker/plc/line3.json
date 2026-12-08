@@ -1,0 +1,32 @@
+{
+  "Folder": "Line3",
+  "FolderList": [
+    {
+      "Folder": "Conveyor",
+      "NodeList": [
+        { "NodeId": "Line3.Conveyor.Running", "Name": "Running", "DataType": "Boolean", "Value": true, "AccessLevel": "CurrentReadOrWrite", "Description": "Belt drive is running" },
+        { "NodeId": "Line3.Conveyor.Speed", "Name": "Speed", "DataType": "Float", "Value": 1.2, "AccessLevel": "CurrentReadOrWrite", "Description": "Belt speed, m/s" },
+        { "NodeId": "Line3.Conveyor.MotorTemperature", "Name": "MotorTemperature", "DataType": "Float", "Value": 61.5, "AccessLevel": "CurrentReadOrWrite", "Description": "Motor winding temperature, degrees C" }
+      ]
+    },
+    {
+      "Folder": "Filler",
+      "NodeList": [
+        { "NodeId": "Line3.Filler.BottlesFilled", "Name": "BottlesFilled", "DataType": "UInt32", "Value": 18204, "AccessLevel": "CurrentReadOrWrite", "Description": "Bottles filled since shift start" },
+        { "NodeId": "Line3.Filler.Pressure", "Name": "Pressure", "DataType": "Float", "Value": 2.4, "AccessLevel": "CurrentReadOrWrite", "Description": "Product line pressure, bar" },
+        { "NodeId": "Line3.Filler.TankTemperature", "Name": "TankTemperature", "DataType": "Float", "Value": 4.8, "AccessLevel": "CurrentReadOrWrite", "Description": "Product tank temperature, degrees C" }
+      ]
+    },
+    {
+      "Folder": "Capper",
+      "NodeList": [
+        { "NodeId": "Line3.Capper.Torque", "Name": "Torque", "DataType": "Float", "Value": 1.9, "AccessLevel": "CurrentReadOrWrite", "Description": "Last cap torque, Nm" },
+        { "NodeId": "Line3.Capper.Rejects", "Name": "Rejects", "DataType": "UInt32", "Value": 37, "AccessLevel": "CurrentReadOrWrite", "Description": "Bottles rejected since shift start" },
+        { "NodeId": "Line3.Capper.AlarmActive", "Name": "AlarmActive", "DataType": "Boolean", "Value": false, "AccessLevel": "CurrentReadOrWrite", "Description": "Capper alarm is active" }
+      ]
+    }
+  ],
+  "NodeList": [
+    { "NodeId": "Line3.State", "Name": "State", "DataType": "String", "Value": "Running", "AccessLevel": "CurrentReadOrWrite", "Description": "Line state: Stopped, Starting, Running" }
+  ]
+}
