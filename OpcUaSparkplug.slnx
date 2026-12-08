@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Shared/Shared.csproj" />
+    <Project Path="src/Bridge/Bridge.csproj" />
+    <Project Path="src/LineDriver/LineDriver.csproj" />
+    <Project Path="src/Probe/Probe.csproj" />
+  </Folder>
+</Solution>
