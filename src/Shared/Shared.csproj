@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Version="3.36.2" />
+    <PackageReference Include="Grpc.Tools" Version="2.86.0" PrivateAssets="all" />
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Client" Version="2.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The Sparkplug B payload definition from Eclipse Tahu, compiled to C# at build time. -->
+    <Protobuf Include="..\..\proto\sparkplug_b.proto" ProtoRoot="..\..\proto" GrpcServices="None" />
+  </ItemGroup>
+
+</Project>
